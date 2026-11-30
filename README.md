@@ -116,7 +116,7 @@ flowchart LR
 ## Quickstart
 
 ```bash
-git clone https://github.com/<rsb01>/energy-pipeline.git
+git clone https://github.com/rsb01/energy-pipeline.git
 cd energy-pipeline
 python -m venv .venv && source .venv/bin/activate
 make install
