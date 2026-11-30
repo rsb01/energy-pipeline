@@ -1,6 +1,6 @@
 # ⚡ German Energy Data Pipeline
 
-![CI](https://github.com/<your-username>/energy-pipeline/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/<rsb01>/energy-pipeline/actions/workflows/ci.yml/badge.svg)
 
 A scheduled ELT pipeline that collects **hourly German electricity data** (generation by source, grid load, day-ahead prices) from the Bundesnetzagentur's [SMARD](https://www.smard.de) platform and **weather data** from [Open-Meteo](https://open-meteo.com). It loads both into a DuckDB warehouse and models them with dbt into analysis-ready tables, with automated data-quality tests.
 
