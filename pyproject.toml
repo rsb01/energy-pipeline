@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+viz = ["matplotlib>=3.8", "streamlit>=1.46", "altair>=5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

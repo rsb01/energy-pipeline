@@ -7,6 +7,51 @@ It answers questions like:
 - How often do day-ahead prices go negative, and how does that relate to wind and solar output?
 - How does weather (wind speed, solar radiation, temperature) drive generation and load?
 
+## Findings (Sep – Nov 2026)
+
+Based on 90 days of hourly data (2,160 hours) loaded by this pipeline.
+
+![Daily price vs renewable share](docs/img/price_vs_renewables.png)
+
+- **Renewables drive the price.** Daily average price and renewable share are strongly
+  negatively correlated (r = −0.91 over 88 complete days). Each extra percentage point of
+  renewables lowers the daily average by about **€4.1/MWh**. Days under 40 % renewables
+  averaged **€279/MWh**; days at 60 % or more averaged **€127/MWh**, less than half.
+- **A three-day wind lull was the most expensive stretch.** On 9–11 November wind output
+  was 78 % below the rest of the month, renewables fell to 23–26 % of generation, and daily
+  average prices reached €317–351/MWh, with a peak hour of €644/MWh.
+- **Negative prices are a sunny-season effect.** 36 of the 38 negative-price hours fell in
+  September. In November, when solar's share of generation dropped from 23 % to 6 %, there
+  were none.
+
+![Average price and solar generation by hour of day](docs/img/hourly_profile.png)
+
+- **Solar shapes the daily price curve.** On average the cheapest hour is 13:00 (€123/MWh),
+  at peak solar, and the most expensive is 19:00 (€263/MWh), just after solar output
+  drops off while demand is still high.
+
+Charts are generated from the warehouse by `scripts/make_charts.py`.
+
+## Dashboard
+
+An interactive Streamlit dashboard sits on top of the marts: KPIs, daily generation mix,
+price vs renewables and the hourly profile, filterable by date range.
+
+**Live demo:** _add your Streamlit Community Cloud link here_
+
+![Dashboard screenshot](docs/img/dashboard.png)
+
+The daily GitHub Actions run exports the latest hourly mart to `dashboard/data/` and
+commits it, so the deployed dashboard refreshes itself every day.
+
+Run it locally:
+
+```bash
+pip install -e ".[viz]"
+python scripts/export_marts.py
+streamlit run dashboard/app.py
+```
+
 ## Architecture
 
 ```mermaid
@@ -32,6 +77,7 @@ flowchart LR
 | Quality | dbt tests | Uniqueness, nulls, accepted values, ranges, cross-source sanity checks |
 | Orchestrate | Prefect 3 | Task retries, logging, parameterised backfills |
 | Schedule / CI | GitHub Actions | Lint + unit tests + dbt build on every push; daily production run |
+| Serve | Streamlit | Dashboard on exported Parquet, refreshed by the daily run |
 | Package | Docker | One-command run anywhere |
 
 ## Data model
@@ -101,7 +147,9 @@ con.sql("select * from marts.agg_energy_daily order by date_local desc limit 7")
 ```
 ├── src/energy_pipeline/   # config, extractors (smard.py, weather.py), loader, Prefect flow
 ├── transform/             # dbt project: staging + marts models, macros, tests
-├── scripts/               # sample-data generator for CI / offline demo
+├── scripts/               # sample data for CI, README charts, dashboard export
+├── dashboard/             # Streamlit app + daily-refreshed Parquet data
+├── docs/img/              # README charts and dashboard screenshot
 ├── tests/                 # pytest unit tests (APIs mocked)
 ├── .github/workflows/     # ci.yml, daily.yml
 ├── Dockerfile, Makefile, pyproject.toml
@@ -109,7 +157,7 @@ con.sql("select * from marts.agg_energy_daily order by date_local desc limit 7")
 
 ## Roadmap
 
-- [ ] Streamlit dashboard on top of the marts
+- [x] Streamlit dashboard on top of the marts
 - [ ] Price forecasting model trained on `fct_energy_hourly`
 - [ ] Incremental dbt models once history grows past a few years
 - [ ] Alerting (Slack/email) on test failures
