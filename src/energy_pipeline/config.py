@@ -6,7 +6,10 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Run from the repo root (or set PIPELINE_ROOT). Deriving this from __file__
+# breaks under a regular `pip install .`, where the code lives in site-packages.
+PROJECT_ROOT = Path(os.getenv("PIPELINE_ROOT", Path.cwd())).resolve()
+
 DATA_DIR = Path(os.getenv("PIPELINE_DATA_DIR", PROJECT_ROOT / "data"))
 RAW_DIR = DATA_DIR / "raw"
 WAREHOUSE_PATH = Path(os.getenv("PIPELINE_WAREHOUSE", DATA_DIR / "warehouse.duckdb"))
