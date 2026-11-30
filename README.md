@@ -37,7 +37,7 @@ Charts are generated from the warehouse by `scripts/make_charts.py`.
 An interactive Streamlit dashboard sits on top of the marts: KPIs, daily generation mix,
 price vs renewables and the hourly profile, filterable by date range.
 
-**Live demo:** _add your Streamlit Community Cloud link here_
+**Live demo:** https://energy-pipeline-cf3wttb5hnxai9bhx5xo6b.streamlit.app/
 
 ![Dashboard screenshot](docs/img/dashboard.png)
 
