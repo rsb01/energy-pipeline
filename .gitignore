@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data stays out of git; the pipeline recreates it.
+data/*
+!data/.gitkeep
+
+# dbt
+transform/target/
+transform/dbt_packages/
+transform/logs/
+logs/

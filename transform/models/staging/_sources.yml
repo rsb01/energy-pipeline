@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Landing tables written by the Python loader (src/energy_pipeline/load.py).
+    loaded_at_field: extracted_at
+    freshness:
+      warn_after: {count: 30, period: hour}
+      error_after: {count: 72, period: hour}
+    tables:
+      - name: smard
+        description: Hourly electricity generation, grid load and day-ahead price from SMARD (Bundesnetzagentur), long format.
+        columns:
+          - name: ts_utc
+            tests: [not_null]
+          - name: series
+            tests: [not_null]
+      - name: weather
+        description: Hourly weather from Open-Meteo for six German cities.
+        columns:
+          - name: ts_utc
+            tests: [not_null]
+          - name: location
+            tests: [not_null]

@@ -1,0 +1,8 @@
+energy_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Path is relative to the repo root; run dbt from there (see Makefile).
+      path: "{{ env_var('PIPELINE_WAREHOUSE', 'data/warehouse.duckdb') }}"
+      threads: 4

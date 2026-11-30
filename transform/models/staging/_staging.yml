@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_smard
+    columns:
+      - name: category
+        tests:
+          - accepted_values:
+              arguments:
+                values: [generation, load, price]
+      - name: value
+        tests: [not_null]
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [ts_utc, series, region]
+  - name: stg_weather
+    columns:
+      - name: cloud_cover_pct
+        tests:
+          - within_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [ts_utc, location]

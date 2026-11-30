@@ -1,0 +1,20 @@
+"""Shared HTTP session with retries and backoff."""
+
+from __future__ import annotations
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+
+def make_session(total_retries: int = 5) -> requests.Session:
+    retry = Retry(
+        total=total_retries,
+        backoff_factor=1.0,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.headers["User-Agent"] = "energy-pipeline/0.1 (portfolio project)"
+    return session

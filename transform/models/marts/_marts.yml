@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: fct_energy_hourly
+    description: >
+      One row per UTC hour: generation by source, renewable share, grid load,
+      day-ahead price and national-average weather.
+    columns:
+      - name: ts_utc
+        tests: [unique, not_null]
+      - name: renewable_share
+        tests:
+          - within_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: price_eur_mwh
+        description: Day-ahead price DE-LU. Plausible range check only warns, since extreme prices do happen.
+        tests:
+          - within_range:
+              arguments:
+                min_value: -500
+                max_value: 4000
+              config:
+                severity: warn
+  - name: agg_energy_daily
+    description: Daily rollup in Europe/Berlin local dates.
+    columns:
+      - name: date_local
+        tests: [unique, not_null]
+      - name: hours
+        description: 23-25 for complete days (DST); fewer for partial days at the edges.
+        tests:
+          - within_range:
+              arguments:
+                min_value: 1
+                max_value: 25
