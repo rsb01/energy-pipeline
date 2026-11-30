@@ -9,6 +9,9 @@ on:
         description: Trailing days to (re)load
         default: "3"
 
+permissions:
+  contents: write   # lets the run commit refreshed dashboard data
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -31,7 +34,18 @@ jobs:
 
       - name: Extract, load and transform
         run: python -m energy_pipeline.flow --days "${{ inputs.days || '3' }}"
+        
+      - name: Export dashboard data
+        run: python scripts/export_marts.py
 
+      - name: Commit dashboard data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/data
+          git diff --cached --quiet || git commit -m "data: daily dashboard refresh [skip ci]"
+          git push
+          
       - name: Source freshness
         run: dbt source freshness --project-dir transform --profiles-dir transform
 
